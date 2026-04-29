@@ -149,7 +149,6 @@ describe('123', () => {
     });
 
     it('Негативный тест создания потребности - некорректные символы', () => {
-        // Авторизация
         cy.get('[autocomplete="username"]').type('testerEmployer');
         cy.get('[autocomplete="current-password"]').type('Password1');
 
@@ -174,7 +173,6 @@ describe('123', () => {
             cy.contains('Обязательное поле, максимум 255 символов')
                 .should('be.visible');
         });
-
     });
 
 });
