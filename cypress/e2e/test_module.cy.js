@@ -1,0 +1,142 @@
+describe('123', () => {
+    const LOGIN_URL = 'https://dev.profteam.su/login';
+
+    beforeEach(() => {
+        cy.visit(LOGIN_URL);
+    });
+
+    it('Успешная авторизация работодателем и создание потребности', () => {
+        cy.get('[autocomplete="username"]').type('testerEmployer');
+        cy.get('[autocomplete="current-password"]').type('Password1');
+
+        cy.get('form', {timeout: 7000})
+            .contains('button', ' Войти ')
+            .should('not.be.disabled')
+            .click();
+
+        cy.url({ timeout: 10000 }).should('not.include', '/login');
+        cy.contains('p', 'Потребности').should('be.visible').click();
+
+        cy.contains('button', ' Создать потребность ', { timeout: 10000 })
+            .should('be.visible')
+            .click();
+        cy.wait(1000);
+
+        cy.get('.desktop-modal').should('be.visible');
+
+        cy.get('.desktop-modal input[placeholder="Кладовщик"]').type('Кладовщик');
+        cy.get('.desktop-modal input[value="По договорённости"]').check({ force: true });
+        cy.get('.desktop-modal textarea[placeholder="Обязанности сотрудника"]').type('Обязанности сотрудника');
+        cy.get('.desktop-modal textarea[placeholder="Ваши требования"]').type('Ваши требования');
+        cy.wait(2000);
+        cy.get('.desktop-modal')
+            .contains('button', 'Создать потребность')
+            .click({ force: true });
+        cy.wait(2000);
+    });
+
+    it('Успешная авторизация студентом и отклик на потребность', () => {
+        cy.get('[autocomplete="username"]').type('scarione');
+        cy.get('[autocomplete="current-password"]').type('Daun228!');
+        cy.get('form', {timeout: 7000})
+            .contains('button', ' Войти ')
+            .should('not.be.disabled')
+            .click();
+
+        cy.url({ timeout: 10000 }).should('not.include', '/login');
+
+        cy.contains('.header__label', 'Потребности')
+            .should('be.visible')
+            .click();
+
+        cy.wait(2000);
+
+        cy.get('.search-input__field[placeholder="Название..."]')
+            .should('be.visible')
+            .type('Кладовщик');
+
+        cy.get('.search-input__field').parent().find('svg')
+            .should('be.visible')
+            .click();
+
+        cy.wait(2000);
+
+        cy.contains('button', 'Откликнуться')
+            .should('be.visible')
+            .click({ force: true });
+
+        cy.wait(2000);
+
+
+    });
+    it('Успешная авторизация работадателем и взаимодействие с рабочем пространством', () => {
+        cy.get('[autocomplete="username"]').type('testerEmployer');
+        cy.get('[autocomplete="current-password"]').type('Password1');
+
+        cy.get('form', {timeout: 7000})
+            .contains('button', ' Войти ')
+            .should('not.be.disabled')
+            .click();
+
+        cy.contains('p', 'Отклики')
+            .should('be.visible')
+            .click();
+
+        cy.wait(2000);
+
+        cy.get('svg[viewBox="0 0 18 18"]')
+            .first()
+            .should('be.visible')
+            .click();
+
+        cy.wait(2000);
+
+        cy.contains('button', 'Рабочее пространство')
+            .should('be.visible')
+            .click();
+
+        cy.wait(2000);
+
+        const randomComment = `Комментарий ${Math.random().toString(36).substring(7)}`;
+        cy.get('textarea[placeholder="Напишите комментарий..."]')
+            .should('be.visible')
+            .type(randomComment);
+
+        cy.contains('button', 'Потребность выполнена')
+            .should('be.visible')
+            .click({ force: true });
+
+        cy.wait(2000);
+        cy.contains('Потребность выполнена', { timeout: 5000 }).should('be.visible');
+
+    });
+
+    it('Успешная авторизация работодателем и негативный тест создания потребности', () => {
+        cy.get('[autocomplete="username"]').type('testerEmployer');
+        cy.get('[autocomplete="current-password"]').type('Password1');
+
+        cy.get('form', {timeout: 7000})
+            .contains('button', ' Войти ')
+            .should('not.be.disabled')
+            .click();
+
+        cy.url({ timeout: 10000 }).should('not.include', '/login');
+        cy.contains('p', 'Потребности').should('be.visible').click();
+
+        cy.contains('button', ' Создать потребность ', { timeout: 10000 })
+            .should('be.visible')
+            .click();
+        cy.wait(1000);
+
+        cy.get('.desktop-modal').should('be.visible');
+
+        cy.get('.desktop-modal input[placeholder="Кладовщик"]').type('Кладовщик');
+        cy.get('.desktop-modal input[value="По договорённости"]').check({ force: true });
+        cy.get('.desktop-modal textarea[placeholder="Обязанности сотрудника"]').type('Обязанности сотрудника');
+        cy.wait(2000);
+        cy.get('.desktop-modal')
+            .contains('button', 'Создать потребность')
+            .click({ force: true });
+        cy.wait(2000);
+    });
+});
