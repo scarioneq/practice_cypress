@@ -110,7 +110,6 @@ describe('123', () => {
     });
 
     it('Негативный тест создания потребности - некорректный диапазон зарплаты', () => {
-        // Авторизация
         cy.get('[autocomplete="username"]').type('testerEmployer');
         cy.get('[autocomplete="current-password"]').type('Password1');
 
@@ -173,6 +172,61 @@ describe('123', () => {
             cy.contains('Обязательное поле, максимум 255 символов')
                 .should('be.visible');
         });
+    });
+    it('Тест поиска потребностей' , () => {
+        cy.get('[autocomplete="username"]').type('scarione');
+        cy.get('[autocomplete="current-password"]').type('Daun228!');
+        cy.get('form', {timeout: 7000})
+            .contains('button', ' Войти ')
+            .should('not.be.disabled')
+            .click();
+        cy.wait(2000);
+        cy.contains('.header__label', 'Потребности')
+            .should('be.visible')
+            .click();
+
+        cy.wait(2000);
+        cy.contains('.radio-component__label', 'По диапазону').click();
+
+        cy.get('input.form-input--number[placeholder="0"]')
+            .first()
+            .type('100');
+
+        cy.get('input.form-input--number[placeholder="100000"]')
+            .first()
+            .type('100000');
+
+        cy.get('path[d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"]')
+            .parent()
+            .click({ force: true });
+
+        cy.wait(2000);
+
+        cy.contains('.radio-component__label', 'По договорённости').click();
+
+        cy.wait(1000);
+
+        cy.contains('.radio-component__label', 'Любой').click();
+
+        cy.wait(2000);
+
+        cy.get('.form-select__selected').first().click();
+
+        cy.get('.form-select__option').contains('Очный').click();
+        cy.wait(1000);
+
+        cy.get('.form-select__selected').first().click();
+        cy.wait(500);
+        cy.get('.form-select__option').contains('Дистант').click();
+        cy.wait(1000);
+
+        cy.get('.form-select__selected').first().click();
+        cy.wait(500);
+        cy.get('.form-select__option').contains('Совмещенный').click();
+
+        cy.wait(2000);
+
+        cy.log('Тест поиска успешно завершен');
     });
 
 });
